@@ -1,0 +1,238 @@
+<?xml version='1.0' encoding='utf-8'?>
+<flowgorithm fileversion="3.0">
+    <attributes>
+        <attribute name="name" value="Patient Queue System" />
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters />
+        <body>
+            <declare name="patientName" type="String" array="True" size="1" />
+            <declare name="age" type="Integer" array="True" size="1" />
+            <declare name="temperature" type="Real" array="True" size="1" />
+            <declare name="ids" type="Integer" array="True" size="20" />
+            <declare name="names" type="String" array="True" size="20" />
+            <declare name="levels" type="Integer" array="True" size="20" />
+            <declare name="counts" type="Integer" array="True" size="6" />
+            <declare name="i" type="Integer" array="False" size="" />
+            <declare name="nextPatientID" type="Integer" array="False" size="" />
+            <declare name="choice" type="Integer" array="False" size="" />
+            <declare name="priority" type="Integer" array="False" size="" />
+            <declare name="isValid" type="Boolean" array="False" size="" />
+            <declare name="isQueued" type="Boolean" array="False" size="" />
+            <for variable="i" start="0" end="5" direction="inc" step="1">
+                <assign variable="counts[i]" expression="0" />
+            </for>
+            <assign variable="nextPatientID" expression="1" />
+            <assign variable="choice" expression="0" />
+            <while expression="choice &lt;&gt; 4">
+                <output expression="&quot;1. Register patient&quot;" newline="True" />
+                <output expression="&quot;2. Call next patient&quot;" newline="True" />
+                <output expression="&quot;3. Daily report&quot;" newline="True" />
+                <output expression="&quot;4. Exit&quot;" newline="True" />
+                <output expression="&quot;Enter your choice:&quot;" newline="True" />
+                <input variable="choice" />
+                <if expression="choice = 1">
+                    <then>
+                        <call expression="getPatientDetails(patientName, age, temperature)" />
+                        <assign variable="isValid" expression="validatePatient(age[0], temperature[0])" />
+                        <if expression="isValid = false">
+                            <then>
+                                <output expression="&quot;Error: invalid age or temperature&quot;" newline="True" />
+                            </then>
+                            <else>
+                                <assign variable="priority" expression="calculatePriority(age[0], temperature[0])" />
+                                <assign variable="isQueued" expression="addToQueue(nextPatientID, patientName[0], priority, ids, names, levels, counts)" />
+                                <if expression="isQueued = false">
+                                    <then>
+                                        <output expression="&quot;Queue full&quot;" newline="True" />
+                                    </then>
+                                    <else>
+                                        <output expression="&quot;Patient number: &quot; &amp; nextPatientID" newline="True" />
+                                        <output expression="&quot;Priority (1 High, 2 Medium, 3 Low): &quot; &amp; priority" newline="True" />
+                                        <output expression="&quot;Queue position: &quot; &amp; position(nextPatientID, ids, counts)" newline="True" />
+                                        <assign variable="nextPatientID" expression="nextPatientID + 1" />
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </then>
+                    <else>
+                        <if expression="choice = 2">
+                            <then>
+                                <call expression="callNextPatient(ids, names, levels, counts)" />
+                            </then>
+                            <else>
+                                <if expression="choice = 3">
+                                    <then>
+                                        <call expression="generateDailyReport(counts)" />
+                                    </then>
+                                    <else>
+                                        <if expression="choice = 4">
+                                            <then>
+                                                <output expression="&quot;System closed. Thank you.&quot;" newline="True" />
+                                            </then>
+                                            <else>
+                                                <output expression="&quot;Invalid choice. Enter 1 to 4.&quot;" newline="True" />
+                                            </else>
+                                        </if>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+            </while>
+        </body>
+    </function>
+    <function name="getPatientDetails" type="None" variable="">
+        <parameters>
+            <parameter name="patientName" type="String" array="True" />
+            <parameter name="age" type="Integer" array="True" />
+            <parameter name="temperature" type="Real" array="True" />
+        </parameters>
+        <body>
+            <output expression="&quot;Enter patient name:&quot;" newline="True" />
+            <input variable="patientName[0]" />
+            <output expression="&quot;Enter age:&quot;" newline="True" />
+            <input variable="age[0]" />
+            <output expression="&quot;Enter temperature in Celsius:&quot;" newline="True" />
+            <input variable="temperature[0]" />
+        </body>
+    </function>
+    <function name="validatePatient" type="Boolean" variable="result">
+        <parameters>
+            <parameter name="age" type="Integer" array="False" />
+            <parameter name="temperature" type="Real" array="False" />
+        </parameters>
+        <body>
+            <declare name="result" type="Boolean" array="False" size="" /><assign variable="result" expression="age &gt;= 0 and age &lt;= 120 and temperature &gt;= 30 and temperature &lt;= 45" />
+        </body>
+    </function>
+    <function name="calculatePriority" type="Integer" variable="level">
+        <parameters>
+            <parameter name="age" type="Integer" array="False" />
+            <parameter name="temperature" type="Real" array="False" />
+        </parameters>
+        <body>
+            <declare name="level" type="Integer" array="False" size="" /><if expression="temperature &gt;= 39">
+                <then>
+                    <assign variable="level" expression="1" />
+                </then>
+                <else>
+                    <if expression="temperature &gt;= 37.5 or age &lt; 5 or age &gt;= 60">
+                        <then>
+                            <assign variable="level" expression="2" />
+                        </then>
+                        <else>
+                            <assign variable="level" expression="3" />
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+    <function name="addToQueue" type="Boolean" variable="added">
+        <parameters>
+            <parameter name="id" type="Integer" array="False" />
+            <parameter name="patientName" type="String" array="False" />
+            <parameter name="level" type="Integer" array="False" />
+            <parameter name="ids" type="Integer" array="True" />
+            <parameter name="names" type="String" array="True" />
+            <parameter name="levels" type="Integer" array="True" />
+            <parameter name="counts" type="Integer" array="True" />
+        </parameters>
+        <body>
+            <declare name="added" type="Boolean" array="False" size="" /><declare name="i" type="Integer" array="False" size="" />
+            <declare name="moving" type="Boolean" array="False" size="" />
+            <assign variable="added" expression="counts[0] &lt; 20" />
+            <if expression="added">
+                <then>
+                    <assign variable="i" expression="counts[0]" />
+                    <assign variable="moving" expression="i &gt; 0" />
+                    <while expression="moving">
+                        <if expression="levels[i - 1] &gt; level">
+                            <then>
+                                <assign variable="ids[i]" expression="ids[i - 1]" />
+                                <assign variable="names[i]" expression="names[i - 1]" />
+                                <assign variable="levels[i]" expression="levels[i - 1]" />
+                                <assign variable="i" expression="i - 1" />
+                                <assign variable="moving" expression="i &gt; 0" />
+                            </then>
+                            <else>
+                                <assign variable="moving" expression="false" />
+                            </else>
+                        </if>
+                    </while>
+                    <assign variable="ids[i]" expression="id" />
+                    <assign variable="names[i]" expression="patientName" />
+                    <assign variable="levels[i]" expression="level" />
+                    <assign variable="counts[0]" expression="counts[0] + 1" />
+                    <assign variable="counts[2]" expression="counts[2] + 1" />
+                    <assign variable="counts[level + 2]" expression="counts[level + 2] + 1" />
+                </then>
+                <else />
+            </if>
+        </body>
+    </function>
+    <function name="position" type="Integer" variable="place">
+        <parameters>
+            <parameter name="id" type="Integer" array="False" />
+            <parameter name="ids" type="Integer" array="True" />
+            <parameter name="counts" type="Integer" array="True" />
+        </parameters>
+        <body>
+            <declare name="place" type="Integer" array="False" size="" /><declare name="i" type="Integer" array="False" size="" />
+            <assign variable="place" expression="0" />
+            <for variable="i" start="0" end="counts[0] - 1" direction="inc" step="1">
+                <if expression="ids[i] = id">
+                    <then>
+                        <assign variable="place" expression="i + 1" />
+                    </then>
+                    <else />
+                </if>
+            </for>
+        </body>
+    </function>
+    <function name="callNextPatient" type="None" variable="">
+        <parameters>
+            <parameter name="ids" type="Integer" array="True" />
+            <parameter name="names" type="String" array="True" />
+            <parameter name="levels" type="Integer" array="True" />
+            <parameter name="counts" type="Integer" array="True" />
+        </parameters>
+        <body>
+            <declare name="i" type="Integer" array="False" size="" />
+            <if expression="counts[0] = 0">
+                <then>
+                    <output expression="&quot;No patients waiting&quot;" newline="True" />
+                </then>
+                <else>
+                    <output expression="&quot;Next patient: &quot; &amp; ids[0] &amp; &quot; - &quot; &amp; names[0]" newline="True" />
+                    <assign variable="i" expression="1" />
+                    <while expression="i &lt; counts[0]">
+                        <assign variable="ids[i - 1]" expression="ids[i]" />
+                        <assign variable="names[i - 1]" expression="names[i]" />
+                        <assign variable="levels[i - 1]" expression="levels[i]" />
+                        <assign variable="i" expression="i + 1" />
+                    </while>
+                    <assign variable="counts[0]" expression="counts[0] - 1" />
+                    <assign variable="counts[1]" expression="counts[1] + 1" />
+                </else>
+            </if>
+        </body>
+    </function>
+    <function name="generateDailyReport" type="None" variable="">
+        <parameters>
+            <parameter name="counts" type="Integer" array="True" />
+        </parameters>
+        <body>
+            <output expression="&quot;--- Daily Report ---&quot;" newline="True" />
+            <output expression="&quot;Total registered: &quot; &amp; counts[2]" newline="True" />
+            <output expression="&quot;Patients served: &quot; &amp; counts[1]" newline="True" />
+            <output expression="&quot;Still waiting: &quot; &amp; counts[0]" newline="True" />
+            <output expression="&quot;High priority: &quot; &amp; counts[3]" newline="True" />
+            <output expression="&quot;Medium priority: &quot; &amp; counts[4]" newline="True" />
+            <output expression="&quot;Low priority: &quot; &amp; counts[5]" newline="True" />
+        </body>
+    </function>
+</flowgorithm>
